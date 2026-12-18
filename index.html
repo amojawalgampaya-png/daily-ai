@@ -1,13 +1,4 @@
-from pathlib import Path
-from IPython.display import display, FileLink, HTML
-import json
-
-# DAILY AI 6.0
-# No API key required. This creates a public-hosting-ready static website.
-# Chat is an offline demo; genuine LLM chat and generative AI photo editing
-# require a secure backend and an AI provider.
-
-html = r"""<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -119,12 +110,4 @@ function flipPhoto(){if(!loaded)return;flip*=-1;draw();}
 function resetPhoto(){if(!loaded)return;angle=0;flip=1;preset('natural');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;draw();}
 function downloadPhoto(){if(!loaded){alert('Choose a photo first.');return;}let a=document.createElement('a');a.download='daily-ai-edited-photo.png';a.href=canvas.toDataURL('image/png');a.click();}
 </script>
-</body></html>"""
-
-output = Path("/kaggle/working/index.html")
-output.write_text(html, encoding="utf-8")
-print("DAILY AI 6.0 website created successfully!")
-print("File:", output)
-print("Size:", output.stat().st_size, "bytes")
-display(HTML("<h3>DAILY AI 6.0 is ready</h3><p>Open the generated index.html file from the Kaggle Output panel, or download it and upload it to your GitHub repository.</p>"))
-display(FileLink(str(output)))
+</body></html>
