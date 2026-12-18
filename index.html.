@@ -1,302 +1,130 @@
 from pathlib import Path
-from IPython.display import display, HTML, FileLink
+from IPython.display import display, FileLink, HTML
+import json
 
-html = r'''<!DOCTYPE html>
+# DAILY AI 6.0
+# No API key required. This creates a public-hosting-ready static website.
+# Chat is an offline demo; genuine LLM chat and generative AI photo editing
+# require a secure backend and an AI provider.
+
+html = r"""<!DOCTYPE html>
 <html lang="en">
-<meta name="google-site-verification" content="intwe1pAObp_que0G1EafrvPgfEoeqMWUNXF5OxgTDY" />
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAILY AI 4.0</title>
+<meta name="google-site-verification" content="intwe1pAObp_que0G1EafrvPgfEoeqMWUNXF5OxgTDY" />
+<title>DAILY AI 6.0 | Your Everyday AI Assistant</title>
+<meta name="description" content="Meet DAILY AI, your everyday assistant for learning, planning, writing and creative photo editing.">
+<meta name="theme-color" content="#10152b">
 <style>
-:root{--bg:#f5f1ff;--panel:#fff;--purple:#7654d6;--pink:#f5a6d2;--ink:#29233b;--muted:#817991}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
-.app{max-width:1100px;margin:25px auto;padding:15px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{margin:0;color:var(--purple);font-size:29px}
-.subtitle{color:var(--muted);margin-top:5px}
-.status{background:#e7ddff;color:#6042b5;padding:9px 14px;border-radius:30px;font-size:13px}
-.layout{display:grid;grid-template-columns:230px 1fr;gap:18px;margin-top:22px}
-.sidebar,.main{background:var(--panel);border-radius:20px;padding:18px;box-shadow:0 5px 25px #38226a12}
-nav{display:grid;gap:9px}
-nav button,.action{border:0;border-radius:12px;padding:13px;text-align:left;background:#f5f1ff;color:var(--ink);cursor:pointer;font-size:14px}
-nav button.active,nav button:hover,.action:hover{background:var(--purple);color:white}
-.profile{text-align:center;padding:5px 0 20px}
-.avatar{width:145px;height:155px;margin:auto;position:relative;background:linear-gradient(145deg,#ffd6ed,#d9caff);border-radius:48% 48% 43% 43%;overflow:hidden;border:5px solid white;box-shadow:0 5px 15px #7654d633;animation:float 3s ease-in-out infinite}
-.hair{position:absolute;top:5px;left:13px;width:110px;height:75px;background:#34213e;border-radius:60% 60% 35% 35%}
-.face{position:absolute;top:38px;left:27px;width:82px;height:100px;background:#ffd8bd;border-radius:45% 45% 48% 48%}
-.fringe{position:absolute;top:18px;left:20px;width:105px;height:48px;background:#34213e;border-radius:50% 50% 45% 30%;transform:rotate(-7deg)}
-.eye{position:absolute;top:47px;width:10px;height:15px;background:#3d2850;border-radius:50%}
-.eye.left{left:20px}.eye.right{right:20px}
-.blush{position:absolute;top:70px;width:13px;height:7px;background:#f49ab0;border-radius:50%}
-.blush.left{left:10px}.blush.right{right:10px}
-.mouth{position:absolute;top:76px;left:36px;width:12px;height:7px;border-bottom:3px solid #a64f67;border-radius:50%}
-.avatar.sleepy .eye{height:3px;top:54px}
-.avatar.surprised .mouth{height:12px;width:10px;border:2px solid #a64f67;border-radius:50%}
-.avatar.thinking .mouth{border-bottom:0;border-top:2px solid #a64f67}
-.avatar.sad .mouth{border-bottom:0;border-top:3px solid #a64f67;top:82px}
-@keyframes float{50%{transform:translateY(-6px)}}
-.profile p{color:var(--muted);font-size:13px}
-.main{min-height:620px}
-.page{display:none}.page.active{display:block}
-.page h2{margin-top:0}
-.chatbox{height:350px;overflow-y:auto;background:#faf8ff;border-radius:15px;padding:14px;margin-bottom:12px}
-.msg{padding:11px 14px;border-radius:15px;margin:9px 0;max-width:85%;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.bot{background:#eee7ff;margin-right:auto}
-.user{background:#7654d6;color:white;margin-left:auto}
-.chatform{display:flex;gap:8px}
-input,textarea,select{width:100%;padding:13px;border:1px solid #ded6ef;border-radius:12px;font:inherit;min-width:0;background:white;color:var(--ink)}
-textarea{min-height:130px;resize:vertical}
-.primary{border:0;background:var(--purple);color:white;padding:12px 18px;border-radius:12px;cursor:pointer;font-weight:bold}
-.primary:hover{background:#6041bd}
-.small{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.panel{background:#faf8ff;padding:15px;border-radius:14px;margin:12px 0}
-.task{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee}
-.task span{flex:1;overflow-wrap:anywhere}
-.task button{border:0;background:#ffe5ef;border-radius:8px;padding:7px;cursor:pointer}
-.result{font-size:23px;font-weight:bold;color:var(--purple);margin-top:15px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(max-width:700px){.layout{grid-template-columns:1fr}.sidebar{padding:12px}.profile{display:none}nav{grid-template-columns:repeat(3,1fr)}nav button{text-align:center;padding:11px 5px;font-size:12px}.main{min-height:500px}.grid{grid-template-columns:1fr}.app{margin:8px;padding:8px}}
+:root{--bg:#0b1020;--panel:#141c34;--panel2:#1b2745;--text:#f5f7ff;--muted:#aab5d0;--accent:#8b9cff;--pink:#ff8bc2;--line:#2b385b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#26345d 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1020eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-weight:900;font-size:22px;letter-spacing:1px}.logo span{color:var(--pink)}.status{color:#a9f3c5;font-size:12px}
+nav{display:flex;gap:7px;flex-wrap:wrap}button,.tab{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit}button:hover,.tab.active{border-color:var(--accent);background:#34416a}
+main{max-width:1200px;margin:24px auto;padding:0 18px}.hero{display:grid;grid-template-columns:1fr 1.25fr;gap:22px;align-items:stretch}
+.card{background:linear-gradient(145deg,#192442,#11192e);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 15px 45px #0003}
+.avatar-card{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:430px}
+.avatar{width:190px;height:190px;border-radius:50%;object-fit:cover;border:4px solid #a7b2ff;box-shadow:0 0 0 10px #8796ff20,0 15px 50px #0008}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:8px 0 12px}h2{margin:0 0 12px;font-size:23px}h3{margin:5px 0}.muted{color:var(--muted)}.emotion{font-size:14px;color:#ffd1e6;margin:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+.panel{display:none}.panel.active{display:block}.wide{grid-column:1/-1}
+textarea,input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0d1529;color:var(--text);font:inherit;margin:6px 0 10px}
+textarea{min-height:100px;resize:vertical}.chatlog{height:290px;overflow:auto;background:#0d1529;border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.msg{padding:10px 13px;border-radius:14px;margin:8px 0;max-width:90%;white-space:pre-wrap}.bot{background:#202e50}.user{background:#414e86;margin-left:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.primary{background:linear-gradient(100deg,#6579ee,#a46fe0);border:0;font-weight:700}
+.toolgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tool{padding:15px;text-align:left;min-height:88px}
+.preview{max-width:100%;max-height:420px;display:block;margin:12px auto;border-radius:14px}
+input[type=range]{padding:0}.note{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:800px){.hero,.grid{grid-template-columns:1fr}.avatar-card{min-height:360px}.toolgrid{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
-<div class="app">
-<header>
- <div><h1>✦ DAILY AI 4.0</h1><div class="subtitle">Your little everyday assistant</div></div>
- <div class="status">● Offline mode · No API key</div>
-</header>
-<div class="layout">
-<aside class="sidebar">
- <div class="profile">
-  <div class="avatar" id="avatar">
-   <div class="hair"></div><div class="face">
-    <div class="fringe"></div><div class="eye left"></div><div class="eye right"></div>
-    <div class="blush left"></div><div class="blush right"></div><div class="mouth"></div>
-   </div>
-  </div>
-  <h3>Hana ✨</h3><p id="mood">Happy to help!</p>
- </div>
- <nav>
-  <button class="active" data-page="chat">💬 Chat</button>
-  <button data-page="planner">📅 Planner</button>
-  <button data-page="study">📚 Study</button>
-  <button data-page="writing">✍️ Writing</button>
-  <button data-page="calculator">🧮 Calculator</button>
-  <button data-page="history">🕘 History</button>
- </nav>
-</aside>
-<main class="main">
-<section class="page active" id="chat">
- <h2>Chat with Hana 💜</h2>
- <div class="chatbox" id="chatbox" aria-live="polite">
-  <div class="msg bot">Hello! I'm Hana, your DAILY AI assistant. 🌸 What would you like to do today?</div>
- </div>
- <form class="chatform" id="chatform">
-  <input id="message" placeholder="Type your message here..." autocomplete="off" required>
-  <button class="primary" type="submit">Send</button>
- </form>
- <p class="small">Tip: Try “help”, “time”, “study photosynthesis”, or “tell me a joke”.</p>
+<header><div><div class="logo">DAILY <span>AI</span> 6.0</div><div class="status">● Ready · Browser demo</div></div>
+<nav>
+<button class="tab active" data-panel="home">Home</button><button class="tab" data-panel="chat">Chat</button>
+<button class="tab" data-panel="photo">Photo Studio</button><button class="tab" data-panel="study">Study</button>
+<button class="tab" data-panel="planner">Planner</button><button class="tab" data-panel="writing">Writing</button>
+</nav></header>
+<main>
+<section id="home" class="panel active">
+<div class="hero">
+<div class="card avatar-card">
+<img class="avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85" alt="Portrait of the DAILY AI assistant">
+<h2>Meet Hana</h2><div class="emotion" id="moodline">😊 Happy · Ready to help</div>
+<label class="muted" for="mood">Choose Hana's mood</label>
+<select id="mood"><option>😊 Happy</option><option>🤩 Excited</option><option>😌 Calm</option><option>🤔 Curious</option><option>😮 Surprised</option><option>🥱 Sleepy</option><option>💪 Confident</option><option>🙏 Grateful</option><option>🎨 Creative</option><option>🧠 Focused</option></select>
+<p class="note">Hana is a virtual assistant. The portrait is illustrative.</p>
+</div>
+<div class="card">
+<p class="muted">YOUR EVERYDAY DIGITAL COMPANION</p><h1>Make every day a little smarter.</h1>
+<p class="muted">Chat, learn, plan, write and explore creative photo adjustments in one place.</p>
+<div class="toolgrid">
+<button class="tool" onclick="showPanel('chat')">💬 <b>Chat</b><br><span class="note">Ask a question</span></button>
+<button class="tool" onclick="showPanel('photo')">📸 <b>Photo Studio</b><br><span class="note">Edit your pictures</span></button>
+<button class="tool" onclick="showPanel('study')">📚 <b>Study Helper</b><br><span class="note">Learn step by step</span></button>
+<button class="tool" onclick="showPanel('planner')">🗓️ <b>Planner</b><br><span class="note">Organise tasks</span></button>
+<button class="tool" onclick="showPanel('writing')">✍️ <b>Writing</b><br><span class="note">Draft and improve</span></button>
+<button class="tool" onclick="showPanel('chat');quickAsk('What can you help me with?')">✨ <b>Explore</b><br><span class="note">Discover features</span></button>
+</div></div></div>
+<div class="card" style="margin-top:18px"><h2>About DAILY AI</h2><p class="muted">This version runs in your browser and does not need an API key. Its chat replies are a simple offline demonstration, not a full language model. The photo studio provides local adjustments; prompt-based generative editing needs an AI service connected through a secure server.</p></div>
 </section>
 
-<section class="page" id="planner">
- <h2>My Daily Planner 📅</h2>
- <div class="panel">
-  <form id="taskform" class="chatform">
-   <input id="taskinput" placeholder="Add a task..." required>
-   <button class="primary">Add</button>
-  </form>
- </div>
- <div id="tasks"></div>
+<section id="chat" class="panel">
+<div class="card"><h2>💬 Chat with Hana</h2><p class="muted">Try a greeting, a simple question, or ask what the app can do.</p>
+<div class="chatlog" id="chatlog"><div class="msg bot">Hi! I'm Hana from DAILY AI. What would you like to work on today?</div></div>
+<div class="actions"><input id="chatinput" placeholder="Type your message..." onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Send</button></div>
+<p class="note">Offline demo replies only. For real ChatGPT-level answers, connect a secure AI backend.</p></div>
 </section>
 
-<section class="page" id="study">
- <h2>Study Helper 📚</h2>
- <p>Choose a topic to see a short explanation.</p>
- <select id="topic">
-  <option value="photosynthesis">Photosynthesis</option>
-  <option value="gravity">Gravity</option>
-  <option value="ai">Artificial Intelligence</option>
-  <option value="water">Water Cycle</option>
-  <option value="solar">Solar System</option>
-  <option value="computer">Computer Basics</option>
- </select>
- <button class="primary" id="studybtn" style="margin-top:12px">Explain topic</button>
- <div class="panel" id="studyresult">Your explanation will appear here.</div>
+<section id="photo" class="panel">
+<div class="card"><h2>📸 Photo Studio</h2><p class="muted">Choose a picture, adjust it, then download your edited copy. Your image stays in this browser session.</p>
+<input id="photoFile" type="file" accept="image/*"><canvas id="canvas" class="preview"></canvas>
+<div class="grid">
+<div><label>Brightness <span id="bv">100</span>%</label><input id="brightness" type="range" min="30" max="180" value="100"></div>
+<div><label>Contrast <span id="cv">100</span>%</label><input id="contrast" type="range" min="30" max="180" value="100"></div>
+<div><label>Saturation <span id="sv">100</span>%</label><input id="saturation" type="range" min="0" max="200" value="100"></div>
+<div><label>Warmth <span id="wv">0</span></label><input id="warmth" type="range" min="-50" max="50" value="0"></div>
+</div>
+<div class="actions"><button onclick="preset('natural')">Natural</button><button onclick="preset('vivid')">Vivid</button><button onclick="preset('soft')">Soft</button><button onclick="rotatePhoto()">Rotate</button><button onclick="flipPhoto()">Flip</button><button onclick="resetPhoto()">Reset</button><button class="primary" onclick="downloadPhoto()">Download edited photo</button></div>
+<p class="note">This is a browser-based editor, not generative AI. It cannot add/remove objects or change a photo from a text prompt.</p></div>
 </section>
 
-<section class="page" id="writing">
- <h2>Writing Helper ✍️</h2>
- <select id="writingtype">
-  <option value="paragraph">Paragraph</option><option value="email">Email</option>
-  <option value="letter">Letter</option><option value="speech">Speech</option>
-  <option value="story">Story starter</option>
- </select>
- <input id="writingtopic" placeholder="Enter your topic" style="margin-top:12px">
- <button class="primary" id="writebtn" style="margin-top:12px">Create draft</button>
- <textarea id="writingresult" placeholder="Your draft will appear here..." style="margin-top:12px"></textarea>
- <button class="action" id="copywriting">Copy draft</button>
-</section>
-
-<section class="page" id="calculator">
- <h2>Calculator 🧮</h2>
- <input id="calcinput" placeholder="Example: (25 + 5) * 2">
- <button class="primary" id="calcbtn" style="margin-top:12px">Calculate</button>
- <div class="result" id="calcresult"></div>
- <p class="small">Supports +, −, ×, ÷, brackets and powers (^).</p>
-</section>
-
-<section class="page" id="history">
- <h2>Chat History 🕘</h2>
- <div id="historylist"></div>
- <button class="action" id="clearhistory">Clear history</button>
-</section>
+<section id="study" class="panel"><div class="card"><h2>📚 Study Helper</h2><p class="muted">Enter a topic and get a short starter explanation.</p><input id="topic" placeholder="e.g. Photosynthesis, fractions, gravity"><button class="primary" onclick="study()">Explain topic</button><div id="studyresult" class="chatlog"></div></div></section>
+<section id="planner" class="panel"><div class="card"><h2>🗓️ My Planner</h2><p class="muted">Add tasks and tick them off when complete.</p><input id="taskinput" placeholder="Add a task"><button class="primary" onclick="addTask()">Add task</button><div id="tasks"></div></div></section>
+<section id="writing" class="panel"><div class="card"><h2>✍️ Writing Helper</h2><input id="writingtopic" placeholder="What would you like to write?"><select id="writingtype"><option>Short paragraph</option><option>Friendly email</option><option>Story idea</option><option>Presentation introduction</option></select><button class="primary" onclick="writeDraft()">Create starter draft</button><textarea id="draft" placeholder="Your draft will appear here..."></textarea><button onclick="copyDraft()">Copy text</button></div></section>
 </main>
-</div>
-<footer>DAILY AI 4.0 · A simple offline assistant prototype</footer>
-</div>
+<footer>DAILY AI 6.0 · A browser-based demo · Built for learning and creativity</footer>
 <script>
 const $=id=>document.getElementById(id);
-let historyItems=[];
-try{historyItems=JSON.parse(localStorage.getItem('dailyAIHistory')||'[]')}catch(e){historyItems=[]}
-function mood(name,message){
- $('avatar').className='avatar '+name;
- $('mood').textContent=message;
-}
-function saveHistory(){
- try{localStorage.setItem('dailyAIHistory',JSON.stringify(historyItems.slice(-100)))}catch(e){}
-}
-function addMessage(text,who){
- const box=$('chatbox'),div=document.createElement('div');
- div.className='msg '+who;div.textContent=text;box.appendChild(div);box.scrollTop=box.scrollHeight;
-}
-function reply(message){
- const m=message.toLowerCase().trim();
- if(/\b(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(m)){
-  mood('happy','Happy to see you!');return 'Hello! 🌸 How can I help you today?';
- }
- if(m.includes('your name'))return "My name is Hana! I'm your DAILY AI assistant. ✨";
- if(m.includes('how are you')){mood('happy','Feeling cheerful!');return "I'm doing well, thank you! What shall we work on today?";}
- if(m.includes('time'))return 'The current time on your device is '+new Date().toLocaleTimeString()+'.';
- if(m.includes('date')||m.includes('today'))return 'Today is '+new Date().toLocaleDateString()+'.';
- if(m.includes('joke')){mood('happy','Feeling playful!');return 'Why did the computer go to the doctor? Because it caught a virus! 😄';}
- if(m.includes('help'))return 'I can help with:\n• Study explanations\n• Daily planning\n• Writing drafts\n• Simple calculations\n• Greetings and everyday questions\nChoose one of the tabs to get started!';
- if(m.includes('photosynthesis'))return 'Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide to make glucose (food). Oxygen is released during this process.';
- if(m.includes('gravity'))return 'Gravity is a force of attraction between objects that have mass. Earth’s gravity pulls objects towards its centre.';
- if(m.includes('water cycle'))return 'The water cycle is the continuous movement of water through evaporation, condensation, precipitation and collection.';
- if(m.includes('artificial intelligence')||m==='ai')return 'Artificial Intelligence (AI) is technology that allows computers to perform tasks that usually need human-like abilities, such as recognising patterns or understanding language.';
- if(m.includes('thank')){mood('happy','You are welcome!');return "You're very welcome! 💜";}
- if(m.includes('sad')||m.includes('upset')){mood('sad','I am listening.');return "I'm sorry things feel difficult. Would it help to talk about what's bothering you or try a small activity together?";}
- if(m.includes('sleep')){mood('sleepy','A little sleepy!');return 'Remember to take breaks and get enough rest. 🌙';}
- if(m.includes('who made you'))return 'I am Hana, a small offline chatbot demo created as part of DAILY AI 4.0.';
- mood('thinking','Thinking...');
- return "I don't know the answer to that yet. I'm an offline demo, so I have limited built-in responses. Try the Study, Planner, Writing or Calculator tabs! 🌷";
-}
-$('chatform').addEventListener('submit',e=>{
- e.preventDefault();
- const input=$('message'),msg=input.value.trim();if(!msg)return;
- addMessage(msg,'user');historyItems.push({who:'You',text:msg,time:new Date().toLocaleString()});
- input.value='';
- const answer=reply(msg);
- addMessage(answer,'bot');historyItems.push({who:'Hana',text:answer,time:new Date().toLocaleString()});
- saveHistory();renderHistory();input.focus();
-});
-document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- btn.classList.add('active');$(btn.dataset.page).classList.add('active');
-}));
-let tasks=[];
-try{tasks=JSON.parse(localStorage.getItem('dailyAITasks')||'[]')}catch(e){tasks=[]}
-function renderTasks(){
- $('tasks').innerHTML='';
- if(!tasks.length){$('tasks').textContent='No tasks yet. Add your first task above!';return;}
- tasks.forEach((task,i)=>{
-  const row=document.createElement('div');row.className='task';
-  const check=document.createElement('input');check.type='checkbox';check.checked=task.done;check.style.width='20px';
-  check.addEventListener('change',()=>{tasks[i].done=check.checked;saveTasks();renderTasks()});
-  const label=document.createElement('span');label.textContent=task.text;
-  if(task.done)label.style.textDecoration='line-through';
-  const del=document.createElement('button');del.textContent='Delete';
-  del.addEventListener('click',()=>{tasks.splice(i,1);saveTasks();renderTasks()});
-  row.append(check,label,del);$('tasks').appendChild(row);
- });
-}
-function saveTasks(){try{localStorage.setItem('dailyAITasks',JSON.stringify(tasks))}catch(e){}}
-$('taskform').addEventListener('submit',e=>{
- e.preventDefault();const val=$('taskinput').value.trim();if(!val)return;
- tasks.push({text:val,done:false});$('taskinput').value='';saveTasks();renderTasks();
-});
-const explanations={
- photosynthesis:'Photosynthesis is how green plants make food. They use sunlight, water and carbon dioxide to produce glucose and release oxygen. It mainly takes place in leaves, inside structures called chloroplasts.',
- gravity:'Gravity is an attractive force between objects with mass. Earth’s gravity keeps us on the ground and helps keep the Moon in orbit around Earth.',
- ai:'Artificial Intelligence is a branch of computing that develops systems able to perform tasks such as recognising images, finding patterns and understanding language.',
- water:'The water cycle has four main stages: evaporation (water becomes vapour), condensation (clouds form), precipitation (rain or snow falls) and collection (water gathers in rivers, lakes and oceans).',
- solar:'The Solar System includes the Sun, eight planets, their moons and many smaller objects. The planets orbit the Sun because of gravity.',
- computer:'A computer is an electronic device that receives input, processes data, stores information and produces output. Its main parts include hardware and software.'
-};
-$('studybtn').addEventListener('click',()=>{
- $('studyresult').textContent=explanations[$('topic').value];
- mood('thinking','Study time!');
-});
-$('writebtn').addEventListener('click',()=>{
- const topic=$('writingtopic').value.trim()||'My Topic';
- const type=$('writingtype').value;
- const drafts={
- paragraph:`${topic}\n\n${topic} is an interesting and important subject. It is useful to learn about it because it helps us understand the world around us. We can explore its features, benefits and importance. Learning more about ${topic} can help us gain knowledge and develop new ideas.`,
- email:`Subject: ${topic}\n\nDear Sir/Madam,\n\nI hope you are doing well. I am writing to you about ${topic}. I would be grateful if you could provide more information about this matter.\n\nThank you for your time.\n\nKind regards`,
- letter:`Dear Friend,\n\nI hope you are doing well. I wanted to tell you about ${topic}. It is something I find interesting, and I would love to share more about it with you.\n\nTake care!\n\nYour friend`,
- speech:`Good morning everyone,\n\nToday I am going to speak about ${topic}. This is an interesting subject that we can all learn from. It is important to understand its value and how it affects our lives.\n\nThank you for listening.`,
- story:`One beautiful day, something unexpected happened. It all began when I discovered something fascinating about ${topic}. I knew that this would be the beginning of an unforgettable adventure...`
- };
- $('writingresult').value=drafts[type];
-});
-$('copywriting').addEventListener('click',async()=>{
- try{await navigator.clipboard.writeText($('writingresult').value);$('copywriting').textContent='Copied!';}
- catch(e){$('writingresult').select();document.execCommand('copy');$('copywriting').textContent='Copied!';}
-});
-function calculate(s){
- let i=0;
- const str=s.replace(/\s/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
- if(!str||!/^[0-9+\-*/^().]+$/.test(str))throw Error('Use numbers and arithmetic operators only.');
- function expr(){let v=term();while(str[i]==='+'||str[i]==='-'){let op=str[i++],n=term();v=op==='+'?v+n:v-n;}return v;}
- function term(){let v=power();while(str[i]==='*'||str[i]==='/'){let op=str[i++],n=power();if(op==='/'&&n===0)throw Error('Cannot divide by zero.');v=op==='*'?v*n:v/n;}return v;}
- function power(){let v=unary();if(str[i]==='^'){i++;v=Math.pow(v,power());}return v;}
- function unary(){if(str[i]==='+'){i++;return unary();}if(str[i]==='-'){i++;return -unary();}return atom();}
- function atom(){if(str[i]==='('){i++;let v=expr();if(str[i]!==')')throw Error('Missing closing bracket.');i++;return v;}
-  let start=i;while(/[0-9.]/.test(str[i]||''))i++;
-  if(start===i)throw Error('Check your calculation.');let n=Number(str.slice(start,i));if(!Number.isFinite(n))throw Error('Invalid number.');return n;}
- let result=expr();if(i!==str.length||!Number.isFinite(result))throw Error('Check your calculation.');return result;
-}
-$('calcbtn').addEventListener('click',()=>{
- try{$('calcresult').textContent='Answer: '+calculate($('calcinput').value);}
- catch(e){$('calcresult').textContent=e.message;}
-});
-function renderHistory(){
- const list=$('historylist');list.innerHTML='';
- if(!historyItems.length){list.textContent='Your conversations will appear here.';return;}
- historyItems.slice().reverse().forEach(item=>{
-  const box=document.createElement('div');box.className='panel';
-  const who=document.createElement('b');who.textContent=item.who+' · ';
-  const time=document.createElement('small');time.textContent=item.time;
-  const content=document.createElement('p');content.textContent=item.text;
-  box.append(who,time,content);list.appendChild(box);
- });
-}
-$('clearhistory').addEventListener('click',()=>{
- if(confirm('Clear all chat history?')){historyItems=[];saveHistory();renderHistory();}
-});
-renderTasks();renderHistory();
+function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.panel===id));window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showPanel(b.dataset.panel)));
+$('mood').addEventListener('change',()=>{$('moodline').textContent=$('mood').value+' · Ready to help';});
+function addMsg(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('chatlog').appendChild(d);$('chatlog').scrollTop=$('chatlog').scrollHeight;}
+function reply(q){let s=q.toLowerCase();if(/hello|hi |hey/.test(s))return 'Hello! It is nice to chat with you. What would you like to do today?';if(s.includes('your name'))return 'I am Hana, the virtual assistant in DAILY AI.';if(s.includes('help')||s.includes('features'))return 'I can demonstrate chat, study explanations, writing starters, task planning and photo adjustments.';if(s.includes('time'))return 'I cannot read your device clock in this offline demo. Please check your computer or phone.';if(s.includes('thank'))return 'You are welcome! What shall we work on next?';if(s.includes('photo'))return 'Open Photo Studio to adjust brightness, contrast, saturation and warmth, then download your result.';if(s.includes('sad')||s.includes('upset'))return 'I am sorry things feel difficult. You could take a small break or talk with someone you trust. I can also help you organise what is on your mind.';return 'Thanks for your message! I am running in offline demo mode, so I cannot understand every question yet. You can try Study, Writing, Planner or Photo Studio.';}
+function sendChat(){let q=$('chatinput').value.trim();if(!q)return;addMsg(q,'user');$('chatinput').value='';setTimeout(()=>addMsg(reply(q),'bot'),180);}
+function quickAsk(q){showPanel('chat');$('chatinput').value=q;sendChat();}
+function study(){let t=$('topic').value.trim();$('studyresult').textContent=t?('Study topic: '+t+'\\n\\nStart by defining the key idea, learning its main parts, and finding one real example. Write down what you already know, then ask one focused question at a time. This is a short offline study starter, not an AI-generated lesson.'):'Please enter a topic first.';}
+function addTask(){let t=$('taskinput').value.trim();if(!t)return;let row=document.createElement('label');row.style.display='block';row.style.padding='9px';let cb=document.createElement('input');cb.type='checkbox';cb.style.width='auto';let span=document.createElement('span');span.textContent=' '+t;cb.addEventListener('change',()=>span.style.textDecoration=cb.checked?'line-through':'none');row.append(cb,span);$('tasks').appendChild(row);$('taskinput').value='';}
+function writeDraft(){let t=$('writingtopic').value.trim()||'your topic';let kind=$('writingtype').value;$('draft').value=kind+':\\n\\nI would like to share some thoughts about '+t+'. It is an interesting subject because it gives us an opportunity to learn, reflect and exchange ideas. One important point is to understand the main idea clearly and support it with useful examples.\\n\\nYou can edit this starter draft to match your own ideas and voice.';}
+function copyDraft(){navigator.clipboard?.writeText($('draft').value).then(()=>alert('Draft copied.')).catch(()=>alert('Please select and copy the text manually.'));}
+let img=new Image(),loaded=false,angle=0,flip=1;
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+$('photoFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let url=URL.createObjectURL(f);img.onload=()=>{loaded=true;angle=0;flip=1;canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;draw();URL.revokeObjectURL(url);};img.src=url;});
+['brightness','contrast','saturation','warmth'].forEach(id=>$(id).addEventListener('input',()=>{$(id[0]+'v').textContent=$(id).value;draw();}));
+function draw(){if(!loaded)return;let b=$('brightness').value,c=$('contrast').value,s=$('saturation').value,w=Number($('warmth').value);ctx.save();ctx.clearRect(0,0,canvas.width,canvas.height);ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(angle*Math.PI/180);ctx.scale(flip,1);ctx.filter=`brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${Math.max(0,w)}%) hue-rotate(${w<0?Math.abs(w)*.5:0}deg)`;let swap=Math.abs(angle)%180===90;let dw=swap?canvas.height:canvas.width,dh=swap?canvas.width:canvas.height;ctx.drawImage(img,-dw/2,-dh/2,dw,dh);ctx.restore();}
+function preset(p){if(p==='natural'){['brightness','contrast','saturation','warmth'].forEach((x,i)=>$(x).value=[100,100,100,0][i]);}if(p==='vivid'){['brightness','contrast','saturation','warmth'].forEach((x,i)=>$(x).value=[105,115,145,8][i]);}if(p==='soft'){['brightness','contrast','saturation','warmth'].forEach((x,i)=>$(x).value=[108,88,85,12][i]);}['brightness','contrast','saturation','warmth'].forEach(x=>$(x[0]+'v').textContent=$(x).value);draw();}
+function rotatePhoto(){if(!loaded)return;angle=(angle+90)%360;let swap=angle%180!==0;canvas.width=swap?img.naturalHeight:img.naturalWidth;canvas.height=swap?img.naturalWidth:img.naturalHeight;draw();}
+function flipPhoto(){if(!loaded)return;flip*=-1;draw();}
+function resetPhoto(){if(!loaded)return;angle=0;flip=1;preset('natural');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;draw();}
+function downloadPhoto(){if(!loaded){alert('Choose a photo first.');return;}let a=document.createElement('a');a.download='daily-ai-edited-photo.png';a.href=canvas.toDataURL('image/png');a.click();}
 </script>
-</body>
-</html>'''
+</body></html>"""
 
-output = Path("/kaggle/working/daily_ai.html")
+output = Path("/kaggle/working/index.html")
 output.write_text(html, encoding="utf-8")
-
-print("DAILY AI 4.0 was created successfully!")
+print("DAILY AI 6.0 website created successfully!")
 print("File:", output)
 print("Size:", output.stat().st_size, "bytes")
-print("\nClick the link below to open or download your app:")
+display(HTML("<h3>DAILY AI 6.0 is ready</h3><p>Open the generated index.html file from the Kaggle Output panel, or download it and upload it to your GitHub repository.</p>"))
 display(FileLink(str(output)))
