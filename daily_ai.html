@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAILY AI 4.0</title>
+<style>
+:root{--bg:#f5f1ff;--panel:#fff;--purple:#7654d6;--pink:#f5a6d2;--ink:#29233b;--muted:#817991}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+.app{max-width:1100px;margin:25px auto;padding:15px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;color:var(--purple);font-size:29px}
+.subtitle{color:var(--muted);margin-top:5px}
+.status{background:#e7ddff;color:#6042b5;padding:9px 14px;border-radius:30px;font-size:13px}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:18px;margin-top:22px}
+.sidebar,.main{background:var(--panel);border-radius:20px;padding:18px;box-shadow:0 5px 25px #38226a12}
+nav{display:grid;gap:9px}
+nav button,.action{border:0;border-radius:12px;padding:13px;text-align:left;background:#f5f1ff;color:var(--ink);cursor:pointer;font-size:14px}
+nav button.active,nav button:hover,.action:hover{background:var(--purple);color:white}
+.profile{text-align:center;padding:5px 0 20px}
+.avatar{width:145px;height:155px;margin:auto;position:relative;background:linear-gradient(145deg,#ffd6ed,#d9caff);border-radius:48% 48% 43% 43%;overflow:hidden;border:5px solid white;box-shadow:0 5px 15px #7654d633;animation:float 3s ease-in-out infinite}
+.hair{position:absolute;top:5px;left:13px;width:110px;height:75px;background:#34213e;border-radius:60% 60% 35% 35%}
+.face{position:absolute;top:38px;left:27px;width:82px;height:100px;background:#ffd8bd;border-radius:45% 45% 48% 48%}
+.fringe{position:absolute;top:18px;left:20px;width:105px;height:48px;background:#34213e;border-radius:50% 50% 45% 30%;transform:rotate(-7deg)}
+.eye{position:absolute;top:47px;width:10px;height:15px;background:#3d2850;border-radius:50%}
+.eye.left{left:20px}.eye.right{right:20px}
+.blush{position:absolute;top:70px;width:13px;height:7px;background:#f49ab0;border-radius:50%}
+.blush.left{left:10px}.blush.right{right:10px}
+.mouth{position:absolute;top:76px;left:36px;width:12px;height:7px;border-bottom:3px solid #a64f67;border-radius:50%}
+.avatar.sleepy .eye{height:3px;top:54px}
+.avatar.surprised .mouth{height:12px;width:10px;border:2px solid #a64f67;border-radius:50%}
+.avatar.thinking .mouth{border-bottom:0;border-top:2px solid #a64f67}
+.avatar.sad .mouth{border-bottom:0;border-top:3px solid #a64f67;top:82px}
+@keyframes float{50%{transform:translateY(-6px)}}
+.profile p{color:var(--muted);font-size:13px}
+.main{min-height:620px}
+.page{display:none}.page.active{display:block}
+.page h2{margin-top:0}
+.chatbox{height:350px;overflow-y:auto;background:#faf8ff;border-radius:15px;padding:14px;margin-bottom:12px}
+.msg{padding:11px 14px;border-radius:15px;margin:9px 0;max-width:85%;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#eee7ff;margin-right:auto}
+.user{background:#7654d6;color:white;margin-left:auto}
+.chatform{display:flex;gap:8px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #ded6ef;border-radius:12px;font:inherit;min-width:0;background:white;color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+.primary{border:0;background:var(--purple);color:white;padding:12px 18px;border-radius:12px;cursor:pointer;font-weight:bold}
+.primary:hover{background:#6041bd}
+.small{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.panel{background:#faf8ff;padding:15px;border-radius:14px;margin:12px 0}
+.task{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee}
+.task span{flex:1;overflow-wrap:anywhere}
+.task button{border:0;background:#ffe5ef;border-radius:8px;padding:7px;cursor:pointer}
+.result{font-size:23px;font-weight:bold;color:var(--purple);margin-top:15px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.sidebar{padding:12px}.profile{display:none}nav{grid-template-columns:repeat(3,1fr)}nav button{text-align:center;padding:11px 5px;font-size:12px}.main{min-height:500px}.grid{grid-template-columns:1fr}.app{margin:8px;padding:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><h1>✦ DAILY AI 4.0</h1><div class="subtitle">Your little everyday assistant</div></div>
+ <div class="status">● Offline mode · No API key</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+ <div class="profile">
+  <div class="avatar" id="avatar">
+   <div class="hair"></div><div class="face">
+    <div class="fringe"></div><div class="eye left"></div><div class="eye right"></div>
+    <div class="blush left"></div><div class="blush right"></div><div class="mouth"></div>
+   </div>
+  </div>
+  <h3>Hana ✨</h3><p id="mood">Happy to help!</p>
+ </div>
+ <nav>
+  <button class="active" data-page="chat">💬 Chat</button>
+  <button data-page="planner">📅 Planner</button>
+  <button data-page="study">📚 Study</button>
+  <button data-page="writing">✍️ Writing</button>
+  <button data-page="calculator">🧮 Calculator</button>
+  <button data-page="history">🕘 History</button>
+ </nav>
+</aside>
+<main class="main">
+<section class="page active" id="chat">
+ <h2>Chat with Hana 💜</h2>
+ <div class="chatbox" id="chatbox" aria-live="polite">
+  <div class="msg bot">Hello! I'm Hana, your DAILY AI assistant. 🌸 What would you like to do today?</div>
+ </div>
+ <form class="chatform" id="chatform">
+  <input id="message" placeholder="Type your message here..." autocomplete="off" required>
+  <button class="primary" type="submit">Send</button>
+ </form>
+ <p class="small">Tip: Try “help”, “time”, “study photosynthesis”, or “tell me a joke”.</p>
+</section>
+
+<section class="page" id="planner">
+ <h2>My Daily Planner 📅</h2>
+ <div class="panel">
+  <form id="taskform" class="chatform">
+   <input id="taskinput" placeholder="Add a task..." required>
+   <button class="primary">Add</button>
+  </form>
+ </div>
+ <div id="tasks"></div>
+</section>
+
+<section class="page" id="study">
+ <h2>Study Helper 📚</h2>
+ <p>Choose a topic to see a short explanation.</p>
+ <select id="topic">
+  <option value="photosynthesis">Photosynthesis</option>
+  <option value="gravity">Gravity</option>
+  <option value="ai">Artificial Intelligence</option>
+  <option value="water">Water Cycle</option>
+  <option value="solar">Solar System</option>
+  <option value="computer">Computer Basics</option>
+ </select>
+ <button class="primary" id="studybtn" style="margin-top:12px">Explain topic</button>
+ <div class="panel" id="studyresult">Your explanation will appear here.</div>
+</section>
+
+<section class="page" id="writing">
+ <h2>Writing Helper ✍️</h2>
+ <select id="writingtype">
+  <option value="paragraph">Paragraph</option><option value="email">Email</option>
+  <option value="letter">Letter</option><option value="speech">Speech</option>
+  <option value="story">Story starter</option>
+ </select>
+ <input id="writingtopic" placeholder="Enter your topic" style="margin-top:12px">
+ <button class="primary" id="writebtn" style="margin-top:12px">Create draft</button>
+ <textarea id="writingresult" placeholder="Your draft will appear here..." style="margin-top:12px"></textarea>
+ <button class="action" id="copywriting">Copy draft</button>
+</section>
+
+<section class="page" id="calculator">
+ <h2>Calculator 🧮</h2>
+ <input id="calcinput" placeholder="Example: (25 + 5) * 2">
+ <button class="primary" id="calcbtn" style="margin-top:12px">Calculate</button>
+ <div class="result" id="calcresult"></div>
+ <p class="small">Supports +, −, ×, ÷, brackets and powers (^).</p>
+</section>
+
+<section class="page" id="history">
+ <h2>Chat History 🕘</h2>
+ <div id="historylist"></div>
+ <button class="action" id="clearhistory">Clear history</button>
+</section>
+</main>
+</div>
+<footer>DAILY AI 4.0 · A simple offline assistant prototype</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let historyItems=[];
+try{historyItems=JSON.parse(localStorage.getItem('dailyAIHistory')||'[]')}catch(e){historyItems=[]}
+function mood(name,message){
+ $('avatar').className='avatar '+name;
+ $('mood').textContent=message;
+}
+function saveHistory(){
+ try{localStorage.setItem('dailyAIHistory',JSON.stringify(historyItems.slice(-100)))}catch(e){}
+}
+function addMessage(text,who){
+ const box=$('chatbox'),div=document.createElement('div');
+ div.className='msg '+who;div.textContent=text;box.appendChild(div);box.scrollTop=box.scrollHeight;
+}
+function reply(message){
+ const m=message.toLowerCase().trim();
+ if(/\b(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(m)){
+  mood('happy','Happy to see you!');return 'Hello! 🌸 How can I help you today?';
+ }
+ if(m.includes('your name'))return "My name is Hana! I'm your DAILY AI assistant. ✨";
+ if(m.includes('how are you')){mood('happy','Feeling cheerful!');return "I'm doing well, thank you! What shall we work on today?";}
+ if(m.includes('time'))return 'The current time on your device is '+new Date().toLocaleTimeString()+'.';
+ if(m.includes('date')||m.includes('today'))return 'Today is '+new Date().toLocaleDateString()+'.';
+ if(m.includes('joke')){mood('happy','Feeling playful!');return 'Why did the computer go to the doctor? Because it caught a virus! 😄';}
+ if(m.includes('help'))return 'I can help with:\n• Study explanations\n• Daily planning\n• Writing drafts\n• Simple calculations\n• Greetings and everyday questions\nChoose one of the tabs to get started!';
+ if(m.includes('photosynthesis'))return 'Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide to make glucose (food). Oxygen is released during this process.';
+ if(m.includes('gravity'))return 'Gravity is a force of attraction between objects that have mass. Earth’s gravity pulls objects towards its centre.';
+ if(m.includes('water cycle'))return 'The water cycle is the continuous movement of water through evaporation, condensation, precipitation and collection.';
+ if(m.includes('artificial intelligence')||m==='ai')return 'Artificial Intelligence (AI) is technology that allows computers to perform tasks that usually need human-like abilities, such as recognising patterns or understanding language.';
+ if(m.includes('thank')){mood('happy','You are welcome!');return "You're very welcome! 💜";}
+ if(m.includes('sad')||m.includes('upset')){mood('sad','I am listening.');return "I'm sorry things feel difficult. Would it help to talk about what's bothering you or try a small activity together?";}
+ if(m.includes('sleep')){mood('sleepy','A little sleepy!');return 'Remember to take breaks and get enough rest. 🌙';}
+ if(m.includes('who made you'))return 'I am Hana, a small offline chatbot demo created as part of DAILY AI 4.0.';
+ mood('thinking','Thinking...');
+ return "I don't know the answer to that yet. I'm an offline demo, so I have limited built-in responses. Try the Study, Planner, Writing or Calculator tabs! 🌷";
+}
+$('chatform').addEventListener('submit',e=>{
+ e.preventDefault();
+ const input=$('message'),msg=input.value.trim();if(!msg)return;
+ addMessage(msg,'user');historyItems.push({who:'You',text:msg,time:new Date().toLocaleString()});
+ input.value='';
+ const answer=reply(msg);
+ addMessage(answer,'bot');historyItems.push({who:'Hana',text:answer,time:new Date().toLocaleString()});
+ saveHistory();renderHistory();input.focus();
+});
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ btn.classList.add('active');$(btn.dataset.page).classList.add('active');
+}));
+let tasks=[];
+try{tasks=JSON.parse(localStorage.getItem('dailyAITasks')||'[]')}catch(e){tasks=[]}
+function renderTasks(){
+ $('tasks').innerHTML='';
+ if(!tasks.length){$('tasks').textContent='No tasks yet. Add your first task above!';return;}
+ tasks.forEach((task,i)=>{
+  const row=document.createElement('div');row.className='task';
+  const check=document.createElement('input');check.type='checkbox';check.checked=task.done;check.style.width='20px';
+  check.addEventListener('change',()=>{tasks[i].done=check.checked;saveTasks();renderTasks()});
+  const label=document.createElement('span');label.textContent=task.text;
+  if(task.done)label.style.textDecoration='line-through';
+  const del=document.createElement('button');del.textContent='Delete';
+  del.addEventListener('click',()=>{tasks.splice(i,1);saveTasks();renderTasks()});
+  row.append(check,label,del);$('tasks').appendChild(row);
+ });
+}
+function saveTasks(){try{localStorage.setItem('dailyAITasks',JSON.stringify(tasks))}catch(e){}}
+$('taskform').addEventListener('submit',e=>{
+ e.preventDefault();const val=$('taskinput').value.trim();if(!val)return;
+ tasks.push({text:val,done:false});$('taskinput').value='';saveTasks();renderTasks();
+});
+const explanations={
+ photosynthesis:'Photosynthesis is how green plants make food. They use sunlight, water and carbon dioxide to produce glucose and release oxygen. It mainly takes place in leaves, inside structures called chloroplasts.',
+ gravity:'Gravity is an attractive force between objects with mass. Earth’s gravity keeps us on the ground and helps keep the Moon in orbit around Earth.',
+ ai:'Artificial Intelligence is a branch of computing that develops systems able to perform tasks such as recognising images, finding patterns and understanding language.',
+ water:'The water cycle has four main stages: evaporation (water becomes vapour), condensation (clouds form), precipitation (rain or snow falls) and collection (water gathers in rivers, lakes and oceans).',
+ solar:'The Solar System includes the Sun, eight planets, their moons and many smaller objects. The planets orbit the Sun because of gravity.',
+ computer:'A computer is an electronic device that receives input, processes data, stores information and produces output. Its main parts include hardware and software.'
+};
+$('studybtn').addEventListener('click',()=>{
+ $('studyresult').textContent=explanations[$('topic').value];
+ mood('thinking','Study time!');
+});
+$('writebtn').addEventListener('click',()=>{
+ const topic=$('writingtopic').value.trim()||'My Topic';
+ const type=$('writingtype').value;
+ const drafts={
+ paragraph:`${topic}\n\n${topic} is an interesting and important subject. It is useful to learn about it because it helps us understand the world around us. We can explore its features, benefits and importance. Learning more about ${topic} can help us gain knowledge and develop new ideas.`,
+ email:`Subject: ${topic}\n\nDear Sir/Madam,\n\nI hope you are doing well. I am writing to you about ${topic}. I would be grateful if you could provide more information about this matter.\n\nThank you for your time.\n\nKind regards`,
+ letter:`Dear Friend,\n\nI hope you are doing well. I wanted to tell you about ${topic}. It is something I find interesting, and I would love to share more about it with you.\n\nTake care!\n\nYour friend`,
+ speech:`Good morning everyone,\n\nToday I am going to speak about ${topic}. This is an interesting subject that we can all learn from. It is important to understand its value and how it affects our lives.\n\nThank you for listening.`,
+ story:`One beautiful day, something unexpected happened. It all began when I discovered something fascinating about ${topic}. I knew that this would be the beginning of an unforgettable adventure...`
+ };
+ $('writingresult').value=drafts[type];
+});
+$('copywriting').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText($('writingresult').value);$('copywriting').textContent='Copied!';}
+ catch(e){$('writingresult').select();document.execCommand('copy');$('copywriting').textContent='Copied!';}
+});
+function calculate(s){
+ let i=0;
+ const str=s.replace(/\s/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+ if(!str||!/^[0-9+\-*/^().]+$/.test(str))throw Error('Use numbers and arithmetic operators only.');
+ function expr(){let v=term();while(str[i]==='+'||str[i]==='-'){let op=str[i++],n=term();v=op==='+'?v+n:v-n;}return v;}
+ function term(){let v=power();while(str[i]==='*'||str[i]==='/'){let op=str[i++],n=power();if(op==='/'&&n===0)throw Error('Cannot divide by zero.');v=op==='*'?v*n:v/n;}return v;}
+ function power(){let v=unary();if(str[i]==='^'){i++;v=Math.pow(v,power());}return v;}
+ function unary(){if(str[i]==='+'){i++;return unary();}if(str[i]==='-'){i++;return -unary();}return atom();}
+ function atom(){if(str[i]==='('){i++;let v=expr();if(str[i]!==')')throw Error('Missing closing bracket.');i++;return v;}
+  let start=i;while(/[0-9.]/.test(str[i]||''))i++;
+  if(start===i)throw Error('Check your calculation.');let n=Number(str.slice(start,i));if(!Number.isFinite(n))throw Error('Invalid number.');return n;}
+ let result=expr();if(i!==str.length||!Number.isFinite(result))throw Error('Check your calculation.');return result;
+}
+$('calcbtn').addEventListener('click',()=>{
+ try{$('calcresult').textContent='Answer: '+calculate($('calcinput').value);}
+ catch(e){$('calcresult').textContent=e.message;}
+});
+function renderHistory(){
+ const list=$('historylist');list.innerHTML='';
+ if(!historyItems.length){list.textContent='Your conversations will appear here.';return;}
+ historyItems.slice().reverse().forEach(item=>{
+  const box=document.createElement('div');box.className='panel';
+  const who=document.createElement('b');who.textContent=item.who+' · ';
+  const time=document.createElement('small');time.textContent=item.time;
+  const content=document.createElement('p');content.textContent=item.text;
+  box.append(who,time,content);list.appendChild(box);
+ });
+}
+$('clearhistory').addEventListener('click',()=>{
+ if(confirm('Clear all chat history?')){historyItems=[];saveHistory();renderHistory();}
+});
+renderTasks();renderHistory();
+</script>
+</body>
+</html>
