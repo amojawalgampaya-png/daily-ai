@@ -82,7 +82,7 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
 </main><footer>DAILY AI 7.0 · Gemini-powered assistant · Built for learning and creativity</footer>
 <script>
 /* After deploying the backend, replace this URL with your Vercel API URL. */
-const API_URL = "https://.vercel.app/api/chat";
+const API_URL = "https://daily-ai-u3bl.vercel.app/api/chat";
 const $ = id => document.getElementById(id);
 const moods={happy:["😊","Happy"],thinking:["🤔","Thinking"],excited:["🤩","Excited"],confident:["😎","Confident"],surprised:["😮","Surprised"],sad:["😟","Sad"],sleepy:["😴","Sleepy"],neutral:["🙂","Neutral"],laughing:["😂","Laughing"]};
 function setMood(m){if(!moods[m])m="neutral";$("mood").textContent=moods[m][0]+" "+moods[m][1]+" · Alex";$("avatar").className="avatar "+m;$("moodPick").value=m}
