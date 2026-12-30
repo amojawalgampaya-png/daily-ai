@@ -82,7 +82,7 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
 </main><footer>DAILY AI 7.0 · Gemini-powered assistant · Built for learning and creativity</footer>
 <script>
 /* After deploying the backend, replace this URL with your Vercel API URL. */
-const API_URL = "https://YOUR-VERCEL-PROJECT.vercel.app/api/chat";
+const API_URL = "https://https://daily-ai-u3bl.vercel.app.vercel.app/api/chat";
 const $ = id => document.getElementById(id);
 const moods={happy:["😊","Happy"],thinking:["🤔","Thinking"],excited:["🤩","Excited"],confident:["😎","Confident"],surprised:["😮","Surprised"],sad:["😟","Sad"],sleepy:["😴","Sleepy"],neutral:["🙂","Neutral"],laughing:["😂","Laughing"]};
 function setMood(m){if(!moods[m])m="neutral";$("mood").textContent=moods[m][0]+" "+moods[m][1]+" · Alex";$("avatar").className="avatar "+m;$("moodPick").value=m}
@@ -91,7 +91,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 const history=[];
 function addMessage(text,who){const d=document.createElement("div");d.className="msg "+(who==="user"?"user":"bot");d.textContent=text;$("messages").appendChild(d);$("messages").scrollTop=$("messages").scrollHeight}
 async function askAlex(text){text=text.trim();if(!text)return;addMessage(text,"user");history.push({role:"user",text});$("prompt").value="";$("send").disabled=true;$("send").textContent="Thinking…";setMood("thinking");
- try{if(API_URL.includes("YOUR-VERCEL-PROJECT"))throw new Error("The Gemini backend has not been connected yet. Deploy the backend and add its URL in index.html.");
+ try{if(API_URL.includes("https://daily-ai-u3bl.vercel.app"))throw new Error("The Gemini backend has not been connected yet. Deploy the backend and add its URL in index.html.");
  const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-16)})});
  const data=await res.json();if(!res.ok)throw new Error(data.error||"The AI service could not respond.");
  const reply=data.reply||"I couldn't create a reply. Please try again.";history.push({role:"model",text:reply});addMessage(reply,"bot");setMood(data.mood||"happy");
@@ -101,7 +101,7 @@ $("send").addEventListener("click",()=>askAlex($("prompt").value));$("prompt").a
 $("studyAsk").addEventListener("click",()=>{const q=$("studyPrompt").value.trim();if(q)askAlex("Act as a patient study tutor. Explain clearly with steps and an example: "+q)});
 $("writeAsk").addEventListener("click",async()=>{const q=$("writingPrompt").value.trim();if(!q)return;const style=$("writingStyle").value;const before=history.length;await askAlex("Help me write this in a "+style+" style. Provide a polished draft: "+q);const last=history[history.length-1];if(history.length>before&&last.role==="model")$("writingResult").value=last.text});
 $("copyWriting").addEventListener("click",async()=>{if($("writingResult").value)await navigator.clipboard.writeText($("writingResult").value)});
-function updateConnection(){const configured=!API_URL.includes("YOUR-VERCEL-PROJECT");$("connection").textContent=configured?"Gemini connection configured · live check on first message":"Backend not connected · setup required";$("chatState").textContent=configured?"Gemini API configured":"Setup required"}
+function updateConnection(){const configured=!API_URL.includes("https://daily-ai-u3bl.vercel.app");$("connection").textContent=configured?"Gemini connection configured · live check on first message":"Backend not connected · setup required";$("chatState").textContent=configured?"Gemini API configured":"Setup required"}
 updateConnection();
 // Planner tasks are saved only in this browser.
 let tasks=JSON.parse(localStorage.getItem("dailyAiTasks")||"[]");
